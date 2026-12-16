@@ -1,0 +1,72 @@
+{{ $fr := eq .Language.Lang "fr" }}
+{{ $nav := cond $fr (slice "Accueil" "Projets" "Compétences" "Ricing" "Parcours") (slice "Home" "Projects" "Skills" "Ricing" "Background") }}
+<!doctype html>
+<html lang="{{ .Language.Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Title }} · Portfolio</title>
+  <script src="{{ (resources.Get "js/site.js").RelPermalink }}"></script>
+  <link rel="stylesheet" href="{{ (resources.Get "css/site.css" | minify).RelPermalink }}">
+</head>
+<body>
+  <a class="skip" href="#home">{{ cond $fr "Aller au contenu" "Skip to content" }}</a>
+  <header><div class="wrap bar">
+    <a class="logo" href="#home"><b aria-hidden="true">&gt;_</b> Portfolio</a>
+    <nav>{{ range $i, $id := slice "home" "projects" "skills" "ricing" "background" }}<a href="#{{ $id }}">{{ index $nav $i }}</a>{{ end }}</nav>
+    <div class="controls">
+      {{ range .Translations }}<a class="lang" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}" aria-label="{{ .Language.LanguageName }}">{{ partial "icon" "globe" }} {{ upper .Language.Lang }}</a>{{ end }}
+      <button hidden id="theme" aria-label="{{ cond $fr "Thème sombre" "Dark theme" }}">{{ partial "icon" "sun" }}{{ partial "icon" "moon" }}</button>
+    </div>
+  </div></header>
+  <main>
+    <section id="home" tabindex="-1">
+      <div class="wrap intro">
+        <div>
+          <h1>{{ .Title }}</h1>
+          {{ .Content }}
+          <div class="actions">
+            <a href="{{ site.Params.github }}">{{ partial "icon" "github" }} {{ cond $fr "Mon GitHub" "My GitHub" }}</a>
+            <a href="#projects">{{ cond $fr "Mes projets" "My projects" }} {{ partial "icon" "down" }}</a>
+          </div>
+        </div>
+        <img class="landscape" src="{{ (resources.Get "mountains.svg").RelPermalink }}" width="1000" height="500" alt="">
+      </div>
+    </section>
+    <div class="wrap">
+      <section id="projects">
+        <h2>{{ cond $fr "Mes projets" "My projects" }}</h2>
+        <div class="projects">
+          {{ range (where site.RegularPages "Section" "projects").ByWeight }}
+            {{ $pve := eq .Params.repo "ubiquitous-system" }}
+            <article class="card">
+              <h3>{{ .Title }}</h3>
+              {{ .Content }}
+              <div class="tags">{{ cond $pve "Proxmox VE · LXC · KVM · LVM" "Fedora Atomic · OCI · Sway" }}</div>
+              <a href="{{ site.Params.github }}/{{ .Params.repo }}">{{ .Params.repo }} {{ partial "icon" "external" }}</a>
+            </article>
+          {{ end }}
+        </div>
+      </section>
+      {{ with site.GetPage "/profile/skills" }}<section id="skills"><h2>{{ .Title }}</h2>{{ .Content }}</section>{{ end }}
+      <section id="ricing">
+        <h2>Ricing</h2>
+        {{ range (where site.RegularPages "Section" "ricing").ByWeight }}
+          <article class="rice">
+            {{ $image := .Resources.GetMatch .Params.image }}
+            {{ $thumb := $image.Fit "1200x900 webp q84" }}
+            <a href="{{ $image.RelPermalink }}"><img src="{{ $thumb.RelPermalink }}" alt="{{ .Params.imagealt }}" loading="lazy" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}"></a>
+            <div><h3>{{ .Title }}</h3>
+              <dl>
+              {{ $params := .Params }}{{ range $key := slice "OS" "WM" "Topbar" "Terminal" "Palette" }}{{ with index $params (lower $key) }}<dt>{{ $key }}</dt><dd>{{ . }}</dd>{{ end }}{{ end }}</dl>
+              {{ .Content }}
+            </div>
+          </article>
+        {{ end }}
+      </section>
+      {{ with site.GetPage "/profile/background" }}<section id="background"><h2>{{ .Title }}</h2>{{ .Content }}</section>{{ end }}
+      <footer><a href="#home">↑ {{ cond $fr "Haut de page" "Back to top" }}</a></footer>
+    </div>
+  </main>
+</body>
+</html>
